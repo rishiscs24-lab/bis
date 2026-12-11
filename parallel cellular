@@ -1,0 +1,29 @@
+import random 
+from concurrent.futures import ThreadPoolExecutor 
+  
+# Parallel Cellular Algorithm: minimize f(x) = x^2 
+rows, cols = 5, 5 
+iterations = 100 
+fitness = lambda x: x * x 
+grid = [[random.uniform(-10, 10) for _ in range(cols)] for _ in range(rows)] 
+  
+def update_cell(args): 
+    i, j, old = args 
+    neighbours = [old[i][j]] 
+    for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)): 
+        ni, nj = i + di, j + dj 
+        if 0 <= ni < rows and 0 <= nj < cols: 
+            neighbours.append(old[ni][nj]) 
+    best_neighbour = min(neighbours, key=fitness) 
+    return (old[i][j] + best_neighbour) / 2 
+  
+for _ in range(iterations): 
+    old = [row[:] for row in grid]  # all cells read the same old state 
+    tasks = [(i, j, old) for i in range(rows) for j in range(cols)] 
+    with ThreadPoolExecutor() as executor: 
+        values = list(executor.map(update_cell, tasks)) 
+    grid = [values[i * cols:(i + 1) * cols] for i in range(rows)] 
+  
+best = min((value for row in grid for value in row), key=fitness) 
+print("Best solution:", round(best, 6)) 
+print("Minimum fitness:", round(fitness(best), 10))
