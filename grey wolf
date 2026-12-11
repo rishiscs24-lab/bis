@@ -1,0 +1,34 @@
+import random 
+  
+# Grey Wolf Optimizer minimizes the Sphere function 
+wolves = 30 
+dimensions = 2 
+iterations = 100 
+lower, upper = -10, 10 
+fitness = lambda x: sum(v * v for v in x) 
+  
+positions = [[random.uniform(lower, upper) for _ in range(dimensions)] 
+             for _ in range(wolves)] 
+  
+for t in range(iterations): 
+    ranked = sorted(positions, key=fitness) 
+    alpha, beta, delta = ranked[0][:], ranked[1][:], ranked[2][:] 
+    a = 2 - 2 * t / iterations 
+    updated = [] 
+    for wolf in positions: 
+        new_position = [] 
+        for j in range(dimensions): 
+            candidates = [] 
+            for leader in (alpha, beta, delta): 
+                r1, r2 = random.random(), random.random() 
+                A = 2 * a * r1 - a 
+                C = 2 * r2 
+                candidates.append(leader[j] - A * abs(C * leader[j] - wolf[j])) 
+            value = sum(candidates) / 3 
+            new_position.append(max(lower, min(upper, value))) 
+        updated.append(new_position) 
+    positions = updated 
+  
+best = min(positions, key=fitness) 
+print("Best position:", [round(x, 5) for x in best]) 
+print("Minimum fitness:", round(fitness(best), 8)) 
