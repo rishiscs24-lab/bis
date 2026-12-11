@@ -1,0 +1,43 @@
+import random 
+  
+# Ant Colony Optimization for a small Travelling Salesman Problem 
+distance = [ 
+    [0, 2, 9, 10], 
+    [2, 0, 6, 4], 
+    [9, 6, 0, 3], 
+    [10, 4, 3, 0] 
+] 
+n = len(distance) 
+ants, iterations = 20, 100 
+alpha, beta, evaporation, q = 1, 2, 0.5, 100 
+pheromone = [[1.0] * n for _ in range(n)] 
+best_route, best_length = None, float('inf') 
+  
+for _ in range(iterations): 
+    routes = [] 
+    for _ in range(ants): 
+        route = [0] 
+        while len(route) < n: 
+            current = route[-1] 
+            choices = [city for city in range(n) if city not in route] 
+            weights = [(pheromone[current][c] ** alpha) * 
+                       ((1 / distance[current][c]) ** beta) for c in choices] 
+            route.append(random.choices(choices, weights=weights)[0]) 
+        length = sum(distance[route[i]][route[i + 1]] for i in range(n - 1)) 
+        length += distance[route[-1]][route[0]] 
+        routes.append((route, length)) 
+        if length < best_length: 
+            best_route, best_length = route[:], length 
+  
+    for i in range(n): 
+        for j in range(n): 
+            pheromone[i][j] *= (1 - evaporation) 
+    for route, length in routes: 
+        deposit = q / length 
+        for i in range(n): 
+            a, b = route[i], route[(i + 1) % n] 
+            pheromone[a][b] += deposit 
+            pheromone[b][a] += deposit 
+  
+print("Best route:", best_route + [best_route[0]]) 
+print("Shortest distance:", best_length) 
