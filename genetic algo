@@ -1,0 +1,34 @@
+import random 
+  
+# Maximize f(x) = x * sin(10*pi*x) + 1, where 0 <= x <= 1 
+  
+def fitness(x): 
+    import math 
+    return x * math.sin(10 * math.pi * x) + 1 
+  
+population_size = 20 
+generations = 100 
+mutation_rate = 0.1 
+crossover_rate = 0.8 
+  
+population = [random.uniform(0, 1) for _ in range(population_size)] 
+  
+for _ in range(generations): 
+    population.sort(key=fitness, reverse=True) 
+    new_population = population[:2]  # elitism 
+  
+    while len(new_population) < population_size: 
+        parent1, parent2 = random.choices(population[:10], k=2) 
+        child = parent1 
+        if random.random() < crossover_rate: 
+            alpha = random.random() 
+            child = alpha * parent1 + (1 - alpha) * parent2 
+        if random.random() < mutation_rate: 
+            child += random.uniform(-0.1, 0.1) 
+        child = max(0, min(1, child)) 
+        new_population.append(child) 
+    population = new_population 
+  
+best = max(population, key=fitness) 
+print("Best solution:", round(best, 5)) 
+print("Maximum fitness:", round(fitness(best), 5)) 
