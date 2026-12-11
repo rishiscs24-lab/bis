@@ -1,0 +1,39 @@
+import random 
+import math 
+  
+# Cuckoo Search minimizes the Sphere function 
+nests = 25 
+dimensions = 2 
+iterations = 100 
+pa = 0.25  # fraction of nests to abandon 
+  
+fitness = lambda x: sum(v * v for v in x) 
+nest = [[random.uniform(-10, 10) for _ in range(dimensions)] 
+        for _ in range(nests)] 
+best = min(nest, key=fitness)[:] 
+  
+for _ in range(iterations): 
+    for i in range(nests): 
+        # Mantegna's method generates a Levy-flight step (beta = 1.5) 
+        beta = 1.5 
+        sigma = (math.gamma(1 + beta) * math.sin(math.pi * beta / 2) / 
+                 (math.gamma((1 + beta) / 2) * beta * 
+                  2 ** ((beta - 1) / 2))) ** (1 / beta) 
+        step = [(random.gauss(0, sigma) / 
+                 (abs(random.gauss(0, 1)) ** (1 / beta))) 
+                for _ in range(dimensions)] 
+        candidate = [max(-10, min(10, nest[i][j] + 0.01 * step[j])) 
+                     for j in range(dimensions)] 
+        j = random.randrange(nests) 
+        if fitness(candidate) < fitness(nest[j]): 
+            nest[j] = candidate 
+  
+    nest.sort(key=fitness) 
+    abandon = int(pa * nests) 
+    for i in range(nests - abandon, nests): 
+        nest[i] = [random.uniform(-10, 10) for _ in range(dimensions)] 
+    if fitness(nest[0]) < fitness(best): 
+        best = nest[0][:] 
+  
+print("Best solution:", [round(x, 5) for x in best]) 
+print("Minimum fitness:", round(fitness(best), 8)) 
