@@ -1,0 +1,37 @@
+import random 
+  
+# Gene Expression Algorithm: evolve bit strings to maximize decoded value 
+chromosome_length = 10 
+population_size = 30 
+generations = 100 
+mutation_rate = 0.02 
+  
+# Decode a binary chromosome into a value between 0 and 1 
+def decode(chromosome): 
+    return int(''.join(map(str, chromosome)), 2) / (2 ** chromosome_length - 1) 
+  
+def fitness(chromosome): 
+    x = decode(chromosome) 
+    return x * x  # maximize x^2; optimum is close to 1 
+  
+population = [[random.randint(0, 1) for _ in range(chromosome_length)] 
+              for _ in range(population_size)] 
+  
+for _ in range(generations): 
+    population.sort(key=fitness, reverse=True) 
+    new_population = [p[:] for p in population[:2]] 
+    while len(new_population) < population_size: 
+        p1, p2 = random.choices(population[:15], k=2) 
+        point = random.randint(1, chromosome_length - 1) 
+        child = p1[:point] + p2[point:] 
+        for i in range(chromosome_length): 
+            if random.random() < mutation_rate: 
+                child[i] = 1 - child[i] 
+        # Gene expression: translate the chromosome to its numeric phenotype 
+        new_population.append(child) 
+    population = new_population 
+  
+best = max(population, key=fitness) 
+print("Best gene sequence:", ''.join(map(str, best))) 
+print("Expressed value:", round(decode(best), 5)) 
+print("Maximum fitness:", round(fitness(best), 5)) 
