@@ -1,0 +1,33 @@
+import random 
+  
+# Minimize the Sphere function: f(x) = sum(x_i ** 2) 
+  
+particles = 30 
+dimensions = 2 
+iterations = 100 
+w, c1, c2 = 0.7, 1.5, 1.5 
+  
+positions = [[random.uniform(-10, 10) for _ in range(dimensions)] 
+             for _ in range(particles)] 
+velocities = [[0.0] * dimensions for _ in range(particles)] 
+pbest = [p[:] for p in positions] 
+fitness = lambda p: sum(x * x for x in p) 
+gbest = min(pbest, key=fitness)[:] 
+  
+for _ in range(iterations): 
+    for i in range(particles): 
+        if fitness(positions[i]) < fitness(pbest[i]): 
+            pbest[i] = positions[i][:] 
+        if fitness(pbest[i]) < fitness(gbest): 
+            gbest = pbest[i][:] 
+  
+        for j in range(dimensions): 
+            r1, r2 = random.random(), random.random() 
+            velocities[i][j] = (w * velocities[i][j] 
+                + c1 * r1 * (pbest[i][j] - positions[i][j]) 
+                + c2 * r2 * (gbest[j] - positions[i][j])) 
+            positions[i][j] += velocities[i][j] 
+            positions[i][j] = max(-10, min(10, positions[i][j])) 
+  
+print("Best position:", [round(x, 5) for x in gbest]) 
+print("Minimum fitness:", round(fitness(gbest), 8)) 
